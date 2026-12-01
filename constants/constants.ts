@@ -80,9 +80,16 @@ export const LICENSE_QUERY = `
 export const topConceptQuery = (schemeUri: string) => `
       PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
       PREFIX adms: <https://www.w3.org/ns/adms#>
+      PREFIX dct: <http://purl.org/dc/terms/>
 
       SELECT ?concept ?label ?definition ?notation ?status WHERE {
-        ?concept skos:topConceptOf <${schemeUri}> .
+        {
+          ?concept skos:topConceptOf <${schemeUri}> .
+        } UNION {
+          ?concept dct:isPartOf <${schemeUri}> .
+        } UNION {
+          <${schemeUri}> dct:hasPart ?concept .
+        }
         OPTIONAL { ?concept skos:prefLabel ?label . }
         OPTIONAL { ?concept skos:definition ?definition . }
         OPTIONAL { ?concept skos:notation ?notation . }

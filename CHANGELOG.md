@@ -290,3 +290,7 @@
 - 2.2.9
 
 * fix: consistent PascalCase labels across all GRAR subject pages
+
+- 2.2.10
+
+* fix: add support for `dcterms:hasPart` and `dcterms:isPartOf` for hierarchy between nested conceptschemes. For now also keep backwards-compatible support for `skos:hasTopConcept` and `skos:topConceptOf` for the same purpose.
