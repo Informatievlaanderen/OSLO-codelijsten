@@ -234,7 +234,9 @@ export default defineEventHandler(
           }))
         }
 
-        const enrichedEnvelope = { ...data, data: enrichedData }
+        // Strip API envelope fields from the response
+        const { _links, ...cleanEnvelope } = data
+        const enrichedEnvelope = { ...cleanEnvelope, data: enrichedData }
 
         // For JSON-LD, return the enriched response directly
         if (requestedFormat === SUPPORTED_FORMATS.jsonld) {

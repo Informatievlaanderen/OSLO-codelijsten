@@ -193,7 +193,8 @@ export default defineEventHandler(
         // For JSON-LD, return the raw API response directly (it's already valid JSON-LD)
         if (requestedFormat === SUPPORTED_FORMATS.jsonld) {
           setHeader(event, 'Content-Type', SUPPORTED_FORMATS.jsonld)
-          return data as unknown as string;
+          const { _links, ...cleanData } = data
+          return cleanData as unknown as string;
         }
         // For other RDF formats (TTL, N-Triples), parse the raw JSON-LD response
         // and serialize to the requested format, preserving all original triples
