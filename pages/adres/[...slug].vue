@@ -180,6 +180,55 @@
           </GeopuntLink>
           <GeopuntEmbed :src="data?.geopuntEmbedUrl" />
         </template>
+
+        <!-- VKBO references -->
+        <template v-if="vkboOndernemingen.length || vkboVestigingen.length">
+          <vl-column width="12">
+            <vl-title tag-name="h2" mod-h2>Referenties</vl-title>
+          </vl-column>
+          <vl-column width="12">
+            <vl-data-table>
+              <thead>
+                <tr>
+                  <th>Referentie</th>
+                  <th>Identifier</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="entry in vkboOndernemingen" :key="entry.id">
+                  <td>
+                    <vl-link
+                      href="http://purl.org/dc/terms/relation"
+                      external
+                    >
+                      Ondernemingsnummer
+                    </vl-link>
+                  </td>
+                  <td>
+                    <vl-link :href="`/doc/onderneming/${entry.id}`">
+                      {{ entry.id }}
+                    </vl-link>
+                  </td>
+                </tr>
+                <tr v-for="entry in vkboVestigingen" :key="entry.id">
+                  <td>
+                    <vl-link
+                      href="https://www.dublincore.org/specifications/dublin-core/dcmi-terms/#relation"
+                      external
+                    >
+                      Vestigingsnummer
+                    </vl-link>
+                  </td>
+                  <td>
+                    <vl-link :href="`/doc/vestiging/${entry.id}`">
+                      {{ entry.id }}
+                    </vl-link>
+                  </td>
+                </tr>
+              </tbody>
+            </vl-data-table>
+          </vl-column>
+        </template>
       </vl-grid>
     </vl-region>
   </vl-layout>
@@ -214,14 +263,15 @@ const copyToClipboard = async (text: string) => {
 
 const { data } = await useAsyncData<AdresData | null>(
   `adres-${slug.value}`,
-  async () => {
-    try {
-      return await $fetch(`/doc/api/adres/${slug.value}`)
-    } catch (err) {
-      console.error('Error loading adres:', err)
-      return null
-    }
-  },
+  () => $fetch(`/doc/api/adres/${slug.value}`),
+)
+
+const vkboOndernemingen = computed(() =>
+  data.value?.vkboReferences?.filter((e) => e.type === 'onderneming') ?? [],
+)
+
+const vkboVestigingen = computed(() =>
+  data.value?.vkboReferences?.filter((e) => e.type === 'vestiging') ?? [],
 )
 
 if (!data?.value) {

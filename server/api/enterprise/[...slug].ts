@@ -9,6 +9,7 @@ import { serializeQuadsToString } from '~/services/serialization.service'
 import { geefOnderneming } from '~/services/onderneming.service'
 import { mapOndernemingToEnterprise } from '~/server/services/enterprise.service'
 import { getCode } from '~/server/utils/soap-utils'
+import { getGrarId } from '~/server/data/grar-mapping'
 
 export default defineEventHandler(
   async (event: any): Promise<KboOrganizationData | string | null> => {
@@ -102,6 +103,19 @@ export default defineEventHandler(
             v.postcode = undefined
             v.gemeente = undefined
           }
+        }
+      } else {
+        // Best-effort: add verwijstNaar to GRAR address (non-blocking)
+        try {
+          const grarId = await getGrarId(cleanSlug)
+          if (grarId) {
+            enterprise.verwijstNaar = {
+              '@id': `https://data.vlaanderen.be/id/adres/${grarId}`,
+              '@type': 'BelgischAdres',
+            }
+          }
+        } catch {
+          // GRAR lookup is optional
         }
       }
 

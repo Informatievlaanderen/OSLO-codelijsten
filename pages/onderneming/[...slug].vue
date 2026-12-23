@@ -427,10 +427,21 @@
                     </p>
                     <address v-if="contact.address">
                       <vl-icon icon="location-map" mod-before></vl-icon>
-                      {{ contact.address.thoroughfare }}
-                      {{ contact.address.postCode }}
-                      {{ contact.address.municipality }}
-                      {{ contact.address.country }}
+                      <template v-if="grar">
+                        <vl-link :href="`/doc/adres/${grar.grar_id}`">
+                          {{ contact.address.thoroughfare }}
+                          {{ contact.address.postCode }}
+                          {{ contact.address.municipality }}
+                          {{ contact.address.country }}
+                          ({{ grar.grar_id }})
+                        </vl-link>
+                      </template>
+                      <template v-else>
+                        {{ contact.address.thoroughfare }}
+                        {{ contact.address.postCode }}
+                        {{ contact.address.municipality }}
+                        {{ contact.address.country }}
+                      </template>
                     </address>
                   </div>
                 </vl-info-tile>
@@ -503,14 +514,14 @@ const vestigingSetNextPage = () => {
 
 const { data } = await useAsyncData<KboOrganizationData | null>(
   `enterprise-${slug.value}`,
-  async () => {
-    try {
-      return await $fetch(`/doc/api/enterprise/${slug.value}`)
-    } catch (err) {
-      console.error('Error loading enterprise:', err)
-      return null
-    }
-  },
+  () => $fetch(`/doc/api/enterprise/${slug.value}`),
+)
+
+// Best-effort fetch of GRAR mapping (non-blocking)
+const { data: grar } = await useAsyncData<{ grar_id: number } | null>(
+  `grar-${slug.value}`,
+  () =>
+    $fetch<{ grar_id: number }>(`/doc/api/grar/${slug.value}`).catch(() => null),
 )
 
 // Redirect to 404 if no data

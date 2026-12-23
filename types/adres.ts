@@ -66,4 +66,6 @@ export interface AdresData {
   centroid?: { x: number; y: number }
   fieldUris: AdresFieldUris
   source: string
+  /** VKBO references linked via dct:relation */
+  vkboReferences?: Array<{ id: string; type: 'onderneming' | 'vestiging' }>
 }
