@@ -9,6 +9,7 @@ import { serializeQuadsToString } from '~/services/serialization.service'
 import { geefOnderneming } from '~/services/onderneming.service'
 import { mapVestigingToBranch } from '~/server/services/branch.service'
 import { getNaam, getCode, getOmschrijving, toArray } from '~/server/utils/soap-utils'
+import { getGrarIdForVestiging } from '~/server/data/grar-mapping'
 
 export default defineEventHandler(
   async (event): Promise<KBOBranchData | string | null> => {
@@ -121,6 +122,19 @@ export default defineEventHandler(
 
         if (isNatuurlijkPersoonOuder) {
           branch.contactPoints = undefined
+        } else {
+          // Best-effort: add verwijstNaar to GRAR address (non-blocking)
+          try {
+            const grarId = await getGrarIdForVestiging(cleanSlug)
+            if (grarId) {
+              branch.verwijstNaar = {
+                '@id': `https://data.vlaanderen.be/id/adres/${grarId}`,
+                '@type': 'BelgischAdres',
+              }
+            }
+          } catch {
+            // GRAR lookup is optional
+          }
         }
       } catch (err) {
         console.error('Error fetching parent enterprise for privacy check:', err)

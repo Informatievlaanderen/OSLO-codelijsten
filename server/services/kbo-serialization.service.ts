@@ -350,6 +350,12 @@ export function kboDataToQuads(
     }
   }
 
+  // --- adres:verwijstNaar (GRAR reference) ---
+  if ('verwijstNaar' in data && data.verwijstNaar) {
+    quads.push(df.quad(subject, adres('verwijstNaar'), df.namedNode(data.verwijstNaar['@id'])))
+    quads.push(df.quad(df.namedNode(data.verwijstNaar['@id']), rdf('type'), df.namedNode('https://data.vlaanderen.be/ns/adres#Adres')))
+  }
+
   // --- Branch-specific: parent organisation ---
   if (data.parentOrganisatie) {
     addNamedNode(

@@ -26,6 +26,7 @@ import { ADRES_FIELD_URIS } from '~/server/utils/adres-predicate-uris'
 import { serializeJsonLdToFormat } from '~/services/serialization.service'
 import { resolveStatusLabel } from '~/server/services/status.service'
 import { parseGmlCentroid, buildGeopuntUrl, buildGeopuntEmbedUrl } from '~/utils/utils'
+import { getVkboByGrarId } from '~/server/data/grar-mapping'
 
 /**
  * Helper: extracts a concept (skos:Concept) with @id and optional skos:prefLabel.
@@ -197,6 +198,9 @@ export default defineEventHandler(
       const officieelToegekend: boolean | undefined =
         adresData.officieelToegekend ?? undefined
 
+      // VKBO references via dct:relation
+      const vkboRefs = await getVkboByGrarId(parseInt(cleanSlug, 10)).catch(() => [])
+
       const result: AdresData = {
         id,
         uri,
@@ -216,19 +220,33 @@ export default defineEventHandler(
         centroid,
         fieldUris: ADRES_FIELD_URIS,
         source: basisregistersUrl,
+        vkboReferences: vkboRefs.length ? vkboRefs : undefined,
       }
 
       // If RDF format requested
       if (requestedFormat) {
-        // For JSON-LD, return the raw API response directly (it's already valid JSON-LD)
+        // Build enriched JSON-LD with dct:relation references
+        const enrichedData = { ...data.data }
+        if (vkboRefs.length) {
+          const dctRelation = 'http://purl.org/dc/terms/relation'
+          enrichedData[dctRelation] = vkboRefs.map((ref) => ({
+            '@id': `https://data.vlaanderen.be/id/${ref.type === 'onderneming' ? 'onderneming' : 'vestiging'}/${ref.id}`,
+          }))
+        }
+
+        // Strip API envelope fields from the response
+        const { _links, ...cleanEnvelope } = data
+        const enrichedEnvelope = { ...cleanEnvelope, data: enrichedData }
+
+        // For JSON-LD, return the enriched response directly
         if (requestedFormat === SUPPORTED_FORMATS.jsonld) {
           setHeader(event, 'Content-Type', SUPPORTED_FORMATS.jsonld)
-          return data;
+          return enrichedEnvelope
         }
         // For other RDF formats (TTL, N-Triples), parse the raw JSON-LD response
         // and serialize to the requested format, preserving all original triples
         const serialized = await serializeJsonLdToFormat(
-          data,
+          enrichedEnvelope,
           requestedFormat,
         )
         setHeader(event, 'Content-Type', requestedFormat)

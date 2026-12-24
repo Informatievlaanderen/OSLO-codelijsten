@@ -55,6 +55,11 @@ export interface KboVestiging {
   taalcode?: string
 }
 
+export interface KboVerwijstNaar {
+  '@id': string
+  '@type': 'BelgischAdres'
+}
+
 export interface KboFieldUris {
   type: string
   wettelijkeNaam: string
@@ -124,6 +129,7 @@ export interface KboOrganizationData {
   vestigingen?: KboVestiging[]
   parentOrganisatie?: never
   source: string
+  verwijstNaar?: KboVerwijstNaar
 }
 
 export interface KBOBranchData {
@@ -148,4 +154,5 @@ export interface KBOBranchData {
   organisatieType?: never
   rapportReferentie?: never
   rapportType?: never
+  verwijstNaar?: KboVerwijstNaar
 }

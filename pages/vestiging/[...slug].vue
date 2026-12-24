@@ -225,10 +225,21 @@
                   </p>
                   <address v-if="contact.address">
                     <vl-icon icon="location-map" mod-before></vl-icon>
-                    {{ contact.address.thoroughfare }}
-                    {{ contact.address.postCode }}
-                    {{ contact.address.municipality }}
-                    {{ contact.address.country }}
+                    <template v-if="grar">
+                      <vl-link :href="`/doc/adres/${grar.grar_id}`">
+                        {{ contact.address.thoroughfare }}
+                        {{ contact.address.postCode }}
+                        {{ contact.address.municipality }}
+                        {{ contact.address.country }}
+                        ({{ grar.grar_id }})
+                      </vl-link>
+                    </template>
+                    <template v-else>
+                      {{ contact.address.thoroughfare }}
+                      {{ contact.address.postCode }}
+                      {{ contact.address.municipality }}
+                      {{ contact.address.country }}
+                    </template>
                   </address>
                 </div>
               </vl-info-tile>
@@ -255,16 +266,24 @@ const slug = computed(() => {
   return Array.isArray(params) ? params.join('/') : params
 })
 
-const { data } = await useAsyncData<KBOBranchData | null>(
+const { data, error } = await useAsyncData<KBOBranchData | null>(
   `branch-${slug.value}`,
-  async () => {
-    try {
-      return await $fetch(`/doc/api/branch/${slug.value}`)
-    } catch (err) {
-      console.error('Error loading branch:', err)
-      return null
-    }
-  },
+  () => $fetch(`/doc/api/branch/${slug.value}`),
+)
+
+// Propagate backend error status instead of always showing 404
+if (error.value) {
+  throw createError({
+    statusCode: (error.value as any).statusCode ?? 500,
+    statusMessage: (error.value as any).statusMessage ?? 'Interne fout',
+  })
+}
+
+// Best-effort fetch of GRAR mapping (non-blocking)
+const { data: grar } = await useAsyncData<{ grar_id: number } | null>(
+  `grar-vestiging-${slug.value}`,
+  () =>
+    $fetch<{ grar_id: number }>(`/doc/api/grar/${slug.value}`).catch(() => null),
 )
 
 // Redirect to 404 if no data

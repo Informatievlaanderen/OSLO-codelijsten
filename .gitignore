@@ -102,3 +102,7 @@ certs/
 
 KboOpenData_0274_2026_02_16_Full
 KboOpenData_0274_2026_02_16_Dummy
+
+# GRAR mapping CSVs (large generated files)
+server/data/onderneming.csv
+server/data/vestiging.csv
