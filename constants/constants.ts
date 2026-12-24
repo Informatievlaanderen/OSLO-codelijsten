@@ -82,7 +82,7 @@ export const topConceptQuery = (schemeUri: string) => `
       PREFIX adms: <https://www.w3.org/ns/adms#>
       PREFIX dct: <http://purl.org/dc/terms/>
 
-      SELECT ?concept ?label ?definition ?notation ?status WHERE {
+      SELECT DISTINCT ?concept ?label ?definition ?notation ?status WHERE {
         {
           ?concept skos:topConceptOf <${schemeUri}> .
         } UNION {

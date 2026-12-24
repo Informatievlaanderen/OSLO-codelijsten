@@ -298,3 +298,7 @@
 - 2.2.11
 
 * feat: added a GRAR ID link to the VKBO onderneming page
+
+- 2.2.12
+
+* Added DISTINCT to sparql query for conceptschemes to avoid duplicates when a conceptscheme has multiple top concepts
